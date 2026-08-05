@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// NOTE: SQLite has no native enum support in Prisma, so Role/status
+// fields below are plain Strings. Valid values are still enforced in
+// application code (zod schemas in the API routes):
+//   Role:               "PATIENT" | "DOCTOR" | "ADMIN"
+//   AppointmentStatus:  "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED"
+//   PaymentStatus:      "UNPAID" | "PAID" | "REFUNDED"
+// If you switch datasource provider to "postgresql" or "mysql", you can
+// convert these back to real `enum` blocks for stronger DB-level checks.
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("PATIENT")
+  phone     String?
+  createdAt DateTime @default(now())
+
+  // Patient-only profile fields
+  dateOfBirth String?
+  bloodGroup  String?
+
+  // Doctor-only profile fields
+  specialty   String?
+  licenseNo   String?
+  feePerVisit Float?
+
+  patientAppointments Appointment[] @relation("PatientAppointments")
+  doctorAppointments  Appointment[] @relation("DoctorAppointments")
+
+  medicalRecordsAsPatient MedicalRecord[] @relation("PatientRecords")
+  medicalRecordsAsDoctor  MedicalRecord[] @relation("DoctorRecords")
+
+  prescriptionsAsPatient Prescription[] @relation("PatientPrescriptions")
+  prescriptionsAsDoctor  Prescription[] @relation("DoctorPrescriptions")
+
+  payments Payment[]
+}
+
+model Appointment {
+  id          String            @id @default(cuid())
+  patientId   String
+  doctorId    String
+  date        DateTime
+  reason      String
+  status      String            @default("PENDING")
+  notes       String?
+  createdAt   DateTime          @default(now())
+
+  patient User @relation("PatientAppointments", fields: [patientId], references: [id])
+  doctor  User @relation("DoctorAppointments", fields: [doctorId], references: [id])
+
+  medicalRecord MedicalRecord?
+  prescription  Prescription?
+  payment       Payment?
+}
+
+model MedicalRecord {
+  id            String   @id @default(cuid())
+  appointmentId String   @unique
+  patientId     String
+  doctorId      String
+  diagnosis     String
+  symptoms      String?
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  patient     User        @relation("PatientRecords", fields: [patientId], references: [id])
+  doctor      User        @relation("DoctorRecords", fields: [doctorId], references: [id])
+}
+
+model Prescription {
+  id            String   @id @default(cuid())
+  appointmentId String   @unique
+  patientId     String
+  doctorId      String
+  medicines     String // JSON string: [{name, dosage, frequency, duration}]
+  instructions  String?
+  createdAt     DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  patient     User        @relation("PatientPrescriptions", fields: [patientId], references: [id])
+  doctor      User        @relation("DoctorPrescriptions", fields: [doctorId], references: [id])
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  appointmentId String        @unique
+  userId        String
+  amount        Float
+  status        String        @default("UNPAID")
+  method        String?
+  paidAt        DateTime?
+  createdAt     DateTime      @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  user        User        @relation(fields: [userId], references: [id])
+}

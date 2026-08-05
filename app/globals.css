@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper text-ink font-body;
+  }
+  ::selection {
+    @apply bg-clay/30;
+  }
+  :focus-visible {
+    outline: 2px solid #c1663f;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white border border-pine-100 rounded-sm;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-pine-700 text-paper px-5 py-2.5 rounded-sm font-medium text-sm tracking-wide hover:bg-pine-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-transparent border border-pine-700 text-pine-700 px-5 py-2.5 rounded-sm font-medium text-sm tracking-wide hover:bg-pine-50 transition-colors;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 bg-transparent border border-clay text-clay px-4 py-2 rounded-sm font-medium text-sm hover:bg-clay/10 transition-colors;
+  }
+  .input {
+    @apply w-full border border-pine-200 bg-white px-3.5 py-2.5 rounded-sm text-sm focus:border-pine-500 outline-none transition-colors;
+  }
+  .label {
+    @apply block text-xs uppercase tracking-widest text-pine-700/70 mb-1.5 font-medium;
+  }
+  .eyebrow {
+    @apply text-xs uppercase tracking-[0.2em] text-clay font-semibold;
+  }
+  .pill {
+    @apply inline-flex items-center px-2.5 py-1 rounded-sm text-xs font-medium tracking-wide;
+  }
+}
